@@ -36,14 +36,15 @@ export function loadAll(storage = globalThis.localStorage) {
 }
 
 // The backup file's content, as an object.
-export function buildBackup(storage = globalThis.localStorage, now = new Date()) {
-  return {
-    app: BACKUP_APP,
-    schemaVersion: BACKUP_SCHEMA_VERSION,
-    exportedAt: now.toISOString(),
-    data: loadAll(storage),
-  }
-}
+export const makeBackup = (data, now = new Date()) => ({
+  app: BACKUP_APP,
+  schemaVersion: BACKUP_SCHEMA_VERSION,
+  exportedAt: now.toISOString(),
+  data,
+})
+
+export const buildBackup = (storage = globalThis.localStorage, now = new Date()) =>
+  makeBackup(loadAll(storage), now)
 
 export function backupFileName(now = new Date()) {
   const p = (n) => String(n).padStart(2, '0')

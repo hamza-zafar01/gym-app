@@ -34,3 +34,10 @@ test('malformed JSON gives a 400 in the standard format', async () => {
   assert.equal(res.status, 400)
   assert.equal((await res.json()).error.code, 'BAD_REQUEST')
 })
+
+test('responses carry basic security headers and no x-powered-by', async () => {
+  const res = await fetch(`${base}/api/health`)
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff')
+  assert.equal(res.headers.get('x-frame-options'), 'DENY')
+  assert.equal(res.headers.get('x-powered-by'), null)
+})

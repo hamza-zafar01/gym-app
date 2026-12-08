@@ -1,20 +1,13 @@
-import { useState } from 'react'
-import { loadPlans, savePlans, addPlan, updatePlan, deletePlan } from '../utils/planner.js'
+import { addPlan, updatePlan, deletePlan } from '../utils/planner.js'
+import { useCollection } from './useCollection.js'
 
-// Owns the planned workouts: state + CRUD + localStorage sync.
+// Owns the planned workouts: state + CRUD + repository sync.
 export function usePlanner() {
-  const [plans, setPlans] = useState(loadPlans)
-  const [saveFailed, setSaveFailed] = useState(false)
-
-  function commit(change) {
-    const next = change(plans)
-    setPlans(next)
-    setSaveFailed(!savePlans(next))
-  }
+  const { data: plans, commit, ...rest } = useCollection('planner', [])
 
   return {
     plans,
-    saveFailed,
+    ...rest,
     add: (fields) => commit((list) => addPlan(list, fields)),
     update: (id, fields) => commit((list) => updatePlan(list, id, fields)),
     remove: (id) => commit((list) => deletePlan(list, id)),

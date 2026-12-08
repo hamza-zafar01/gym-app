@@ -1,3 +1,4 @@
+import LoadStatus from '../components/LoadStatus'
 import { useState } from 'react'
 import WeightStats from '../components/weight/WeightStats'
 import WeightForm from '../components/weight/WeightForm'
@@ -10,8 +11,10 @@ import '../styles/workouts.css' // shared form + button styles
 import '../styles/weight.css'
 
 export default function WeightTracker() {
-  const { data, saveFailed, add, update, remove, setGoals } = useWeight()
+  const { data, status, reload, saveFailed, add, update, remove, setGoals } = useWeight()
   const [editingId, setEditingId] = useState(null) // null = adding a new weigh-in
+
+  if (status !== 'ready') return <LoadStatus status={status} onRetry={reload} />
 
   const editing = data.entries.find((e) => e.id === editingId)
 
@@ -39,7 +42,7 @@ export default function WeightTracker() {
     <div className="weight-tracker">
       {saveFailed && (
         <p className="form-summary" role="alert">
-          Your browser blocked saving, so changes may be lost when you refresh.
+          Could not save your changes, so they may be lost when you refresh.
         </p>
       )}
       <WeightStats data={data} />

@@ -1,3 +1,4 @@
+import LoadStatus from '../components/LoadStatus'
 import { useState } from 'react'
 import PlanForm from '../components/planner/PlanForm'
 import WeekSchedule from '../components/planner/WeekSchedule'
@@ -6,9 +7,11 @@ import '../styles/workouts.css' // shared form + button styles
 import '../styles/planner.css'
 
 export default function WorkoutPlanner() {
-  const { plans, saveFailed, add, update, remove } = usePlanner()
+  const { plans, status, reload, saveFailed, add, update, remove } = usePlanner()
   const [editingId, setEditingId] = useState(null) // null = planning a new workout
   const [defaultDay, setDefaultDay] = useState(undefined)
+
+  if (status !== 'ready') return <LoadStatus status={status} onRetry={reload} />
 
   const editing = plans.find((p) => p.id === editingId)
 
@@ -42,7 +45,7 @@ export default function WorkoutPlanner() {
     <div className="planner">
       {saveFailed && (
         <p className="form-summary" role="alert">
-          Your browser blocked saving, so changes may be lost when you refresh.
+          Could not save your changes, so they may be lost when you refresh.
         </p>
       )}
       {/* key remounts the form when you switch workout or day, so it starts with the right values */}

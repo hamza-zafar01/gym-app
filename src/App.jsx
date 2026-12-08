@@ -10,6 +10,7 @@ import WeightTracker from './pages/WeightTracker'
 import MyProgress from './pages/MyProgress'
 import MyGoals from './pages/MyGoals'
 import { useProfile } from './hooks/useProfile'
+import MigrationBanner from './components/MigrationBanner'
 import Placeholder from './pages/Placeholder'
 import './styles/layout.css'
 
@@ -62,6 +63,12 @@ export default function App() {
       <div className="main">
         <Header onMenuClick={() => setMenuOpen(true)} profile={profile} onNameChange={setName} />
         <main className="content">
+          <MigrationBanner
+            onMigrated={() => {
+              reloadProfile()
+              setDataVersion((v) => v + 1)
+            }}
+          />
           {activePage === 'dashboard' ? (
             <Dashboard onNavigate={handleNavigate} profile={profile} />
           ) : activePage === 'workouts' ? (

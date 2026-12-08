@@ -1,22 +1,13 @@
-import { useState } from 'react'
-import {
-  loadGoals, saveGoals, addGoal, updateGoal, completeGoal, reopenGoal, deleteGoal,
-} from '../utils/goals.js'
+import { addGoal, updateGoal, completeGoal, reopenGoal, deleteGoal } from '../utils/goals.js'
+import { useCollection } from './useCollection.js'
 
-// Owns the goals list: state + CRUD + localStorage sync.
+// Owns the goals list: state + CRUD + repository sync.
 export function useGoals() {
-  const [goals, setGoals] = useState(loadGoals)
-  const [saveFailed, setSaveFailed] = useState(false)
-
-  function commit(change) {
-    const next = change(goals)
-    setGoals(next)
-    setSaveFailed(!saveGoals(next))
-  }
+  const { data: goals, commit, ...rest } = useCollection('goals', [])
 
   return {
     goals,
-    saveFailed,
+    ...rest,
     add: (fields) => commit((list) => addGoal(list, fields)),
     update: (id, fields) => commit((list) => updateGoal(list, id, fields)),
     complete: (id) => commit((list) => completeGoal(list, id)),

@@ -15,10 +15,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Backend (in progress: MongoDB becomes the source of truth, phased)
 
 - `server/`: `index.js` (entry, connects then listens), `app.js` (`createApp()`, no listen, so tests import it), `config/env.js` + `config/db.js`, `middleware/` (`notFound`, `errorHandler`). Errors use `{ error: { code, message, details } }`. JSON body limit 100kb.
+- API (Phase 3): `server/models/*` (Mongoose, client id kept as `clientId`, hidden `seq` for order), `server/routes/*` (profile, weight, goals, planner, workouts, stats), `httpError.js` for client-safe errors. Routes type-guard the body, then reuse the `src/utils` form validators. Endpoint list is in `PROJECT_PROGRESS.md`.
+- Server tests (`npm run test:server`) use `mongodb-memory-server` via `server/tests/helpers.js` (`startTestServer()`); the first run downloads a mongod binary.
 - Env (`.env`, never committed; template in `.env.example`): `MONGODB_URI` (required, MongoDB Atlas), `PORT` (default 3001), `VITE_DATA_SOURCE` (`local` | `api`, default `local`; not wired up yet).
 - Dev: Vite proxies `/api` to Express (`vite.config.js`). Production: `NODE_ENV=production npm run server` serves `dist/` and `/api` from one origin.
 - Server code may import the pure files in `src/utils/`; `utils/` itself stays free of fetch, localStorage and React.
 - Progress and status live in `PROJECT_PROGRESS.md` (phase table plus a Decisions list: id handling, repository shape, validation reuse; read it before designing models/APIs).
+- Client data layer (Phase 4; hooks use it since Phase 5 via `hooks/useCollection.js`, so loads are async with a `status`; pages render `LoadStatus` until ready; `MigrationBanner` copies old local data to an empty server in API mode): `src/api/client.js` + `src/repositories/` give every collection an async `load()`/`save(whole)`; `createRepositories()` picks local or API from `VITE_DATA_SOURCE`. API saves diff against the last-synced snapshot into per-record calls.
+- Server sends basic security headers and shuts down cleanly on SIGINT/SIGTERM. No auth (see cleanup proposal in `PROJECT_PROGRESS.md`).
 - Server deps: Express 5, Mongoose 9, ESM (`"type": "module"`). `/api/health` works without a DB connection, so server tests need no database.
 - `.claudeignore` excludes `node_modules/`, `dist/`, lock files, images and `.env`. `src/pages/CLAUDE.md` is a stray copy of this file; keep this root one authoritative.
 

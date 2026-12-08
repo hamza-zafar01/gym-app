@@ -1,18 +1,13 @@
-import { useState } from 'react'
-import { loadProfile, saveProfile, cleanProfileName } from '../utils/profile.js'
+import { EMPTY_PROFILE, cleanProfileName } from '../utils/profile.js'
+import { useCollection } from './useCollection.js'
 
-// Owns the profile (display name): state + localStorage sync.
+// Owns the profile (display name): state + repository sync.
 export function useProfile() {
-  const [profile, setProfile] = useState(loadProfile)
+  const { data: profile, commit, reload } = useCollection('profile', EMPTY_PROFILE)
 
-  function setName(name) {
-    const next = { ...profile, name: cleanProfileName(name) }
-    setProfile(next)
-    saveProfile(next)
+  return {
+    profile,
+    setName: (name) => commit((p) => ({ ...p, name: cleanProfileName(name) })),
+    reload,
   }
-
-  // After an Import the stored profile changed underneath us.
-  const reload = () => setProfile(loadProfile())
-
-  return { profile, setName, reload }
 }

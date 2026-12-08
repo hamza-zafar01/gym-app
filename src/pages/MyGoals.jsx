@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import LoadStatus from '../components/LoadStatus'
 import GoalForm from '../components/goals/GoalForm'
 import GoalSection from '../components/goals/GoalSection'
 import { useGoals } from '../hooks/useGoals'
@@ -11,9 +12,14 @@ import '../styles/workouts.css' // shared form, card and button styles
 import '../styles/goals.css'
 
 export default function MyGoals() {
-  const { goals, saveFailed, add, update, complete, reopen, remove } = useGoals()
-  const { workouts, weightData } = useProgressData()
+  const { goals, status, reload, saveFailed, add, update, complete, reopen, remove } = useGoals()
+  const { workouts, weightData, ...progressData } = useProgressData()
   const [editingId, setEditingId] = useState(null) // null = adding a new goal
+
+  const loadStatus = [status, progressData.status].includes('error') ? 'error' : [status, progressData.status].includes('loading') ? 'loading' : 'ready'
+  if (loadStatus !== 'ready') {
+    return <LoadStatus status={loadStatus} onRetry={() => { reload(); progressData.reload() }} />
+  }
 
   const progress = buildProgress(workouts, weightData, todayISO())
   const context = { weightData, thisWeek: progress.thisWeek, records: progress.records }
@@ -47,7 +53,7 @@ export default function MyGoals() {
     <div className="goals-page">
       {saveFailed && (
         <p className="form-summary" role="alert">
-          Your browser blocked saving, so changes may be lost when you refresh.
+          Could not save your changes, so they may be lost when you refresh.
         </p>
       )}
       {/* key remounts the form when you switch goal, so it starts with the right values */}

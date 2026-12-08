@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import LoadStatus from '../components/LoadStatus'
 import WorkoutForm from '../components/workouts/WorkoutForm'
 import WorkoutList from '../components/workouts/WorkoutList'
 import { useWorkouts } from '../hooks/useWorkouts'
@@ -6,8 +7,10 @@ import { sortWorkouts } from '../utils/workoutOperations.js'
 import '../styles/workouts.css'
 
 export default function MyWorkouts() {
-  const { workouts, saveFailed, add, update, remove } = useWorkouts()
+  const { workouts, status, reload, saveFailed, add, update, remove } = useWorkouts()
   const [editingId, setEditingId] = useState(null) // null = creating a new workout
+
+  if (status !== 'ready') return <LoadStatus status={status} onRetry={reload} />
 
   const editing = workouts.find((w) => w.id === editingId)
 
@@ -35,7 +38,7 @@ export default function MyWorkouts() {
     <div className="my-workouts">
       {saveFailed && (
         <p className="form-summary" role="alert">
-          Your browser blocked saving, so changes may be lost when you refresh.
+          Could not save your changes, so they may be lost when you refresh.
         </p>
       )}
       {/* key remounts the form when you switch workout, so it starts with the right values */}

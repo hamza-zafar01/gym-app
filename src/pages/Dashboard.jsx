@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Play, Trophy, Scale, Flame, CalendarCheck } from 'lucide-react'
+import LoadStatus from '../components/LoadStatus'
 import StatCard from '../components/StatCard'
 import WeeklyActivityChart from '../components/WeeklyActivityChart'
 import WeightChart from '../components/WeightChart'
@@ -17,8 +18,9 @@ import { getGreeting, formatLongDate } from '../utils/dashboardHeader'
 import '../styles/dashboard.css'
 
 export default function Dashboard({ onNavigate, profile }) {
-  const { workouts, weightData, goals } = useProgressData()
+  const { workouts, weightData, goals, status, reload } = useProgressData()
   const [now] = useState(() => new Date())
+  if (status !== 'ready') return <LoadStatus status={status} onRetry={reload} />
   const today = todayISO()
 
   // Every number below is worked out from the user's own records.

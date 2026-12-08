@@ -1,16 +1,22 @@
 import { useRef, useState } from 'react'
 import { Download, Upload } from 'lucide-react'
-import {
-  buildBackup, backupFileName, parseBackup, describeData, restoreAll,
-} from '../utils/appStorage'
+import { makeBackup, backupFileName, parseBackup, describeData } from '../utils/appStorage'
+import { repositories } from '../repositories/index.js'
+import { loadEverything, replaceEverything } from '../repositories/backup.js'
 
 // Export / Import buttons for the sidebar footer.
 export default function DataBackup({ onImported }) {
   const fileInput = useRef(null)
   const [status, setStatus] = useState(null) // { ok, text }
 
-  function handleExport() {
-    const json = JSON.stringify(buildBackup(), null, 2)
+  async function handleExport() {
+    let data
+    try {
+      data = await loadEverything(repositories)
+    } catch {
+      return setStatus({ ok: false, text: 'Could not read your data for the backup.' })
+    }
+    const json = JSON.stringify(makeBackup(data), null, 2)
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
     const link = document.createElement('a')
     link.href = url
@@ -31,11 +37,11 @@ export default function DataBackup({ onImported }) {
     if (!window.confirm(`Importing will replace ALL your current data with this backup (${summary}). Continue?`)) {
       return setStatus(null)
     }
-    if (restoreAll(result.data)) {
+    if (await replaceEverything(repositories, result.data)) {
       onImported()
       setStatus({ ok: true, text: `Imported ${summary}.` })
     } else {
-      setStatus({ ok: false, text: 'Could not save the imported data. Nothing was changed.' })
+      setStatus({ ok: false, text: 'Could not save the imported data. Your previous data was kept where possible.' })
     }
   }
 

@@ -1,3 +1,4 @@
+import LoadStatus from '../components/LoadStatus'
 import ProgressStats from '../components/progress/ProgressStats'
 import StrengthRecords from '../components/progress/StrengthRecords'
 import RecentProgress from '../components/progress/RecentProgress'
@@ -10,7 +11,10 @@ import '../styles/workouts.css' // shared card + button styles
 import '../styles/progress.css'
 
 export default function MyProgress() {
-  const { workouts, weightData } = useProgressData()
+  const { workouts, weightData, status, reload } = useProgressData()
+
+  if (status !== 'ready') return <LoadStatus status={status} onRetry={reload} />
+
   const today = todayISO()
   const progress = buildProgress(workouts, weightData, today)
 
